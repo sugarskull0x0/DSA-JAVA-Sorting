@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting Algorithms — Data Structures &amp; Algorithms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ──────────────── CSS Reset & Variables ──────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:        #0b0f19;
+  --bg-card:   #111827;
+  --bg-code:   #0d1117;
+  --bg-input:  #1a2234;
+  --border:    #1e293b;
+  --border-hl: #334155;
+  --text:      #e2e8f0;
+  --text-dim:  #94a3b8;
+  --accent:    #6366f1;
+  --accent2:   #818cf8;
+  --cyan:      #22d3ee;
+  --green:     #34d399;
+  --orange:    #fb923c;
+  --pink:      #f472b6;
+  --red:       #f87171;
+  --yellow:    #fbbf24;
+  --purple:    #a78bfa;
+  --radius:    12px;
+  --shadow:    0 4px 24px rgba(0,0,0,.4);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.7;
+  overflow-x:hidden;
+}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ──────────────── Scrollbar ──────────────── */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-hl);border-radius:99px}
+
+/* ──────────────── Header ──────────────── */
+.hero{
+  text-align:center;
+  padding:5rem 1.5rem 2rem;
+  background:linear-gradient(170deg,#1e1b4b 0%,#0b0f19 60%);
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(99,102,241,.15),transparent);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-block;
+  padding:.35rem 1rem;
+  background:rgba(99,102,241,.15);
+  border:1px solid rgba(99,102,241,.3);
+  border-radius:99px;
+  font-size:.8rem;
+  font-weight:600;
+  color:var(--accent2);
+  letter-spacing:.04em;
+  margin-bottom:1.2rem;
+}
+.hero h1{
+  font-size:clamp(2.2rem,5vw,3.8rem);
+  font-weight:900;
+  letter-spacing:-.03em;
+  line-height:1.15;
+  background:linear-gradient(135deg,#e2e8f0,#818cf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero p.sub{
+  font-size:1.1rem;color:var(--text-dim);max-width:600px;margin:1rem auto 0;
+}
+
+/* Creator */
+.creator{
+  text-align:center;
+  padding:1.2rem 1.5rem 2.5rem;
+  background:transparent;
+}
+.creator-inner{
+  display:inline-flex;align-items:center;gap:.75rem;
+  background:rgba(99,102,241,.07);
+  border:1px solid rgba(99,102,241,.18);
+  border-radius:99px;
+  padding:.55rem 1.5rem;
+}
+.creator-inner span.label{font-size:.78rem;color:var(--text-dim);font-weight:500}
+.creator-inner span.name{font-weight:700;color:var(--cyan);font-size:.95rem}
+.creator-inner span.title{font-size:.78rem;color:var(--purple);font-weight:500}
+
+/* ──────────────── Navigation ──────────────── */
+.nav-bar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(11,15,25,.85);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:.6rem 1.5rem;
+  display:flex;gap:.5rem;
+  overflow-x:auto;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.nav-bar a{
+  padding:.4rem .9rem;
+  border-radius:8px;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--text-dim);
+  white-space:nowrap;
+  transition:all .2s;
+}
+.nav-bar a:hover,.nav-bar a.active{
+  background:rgba(99,102,241,.15);
+  color:var(--accent2);
+  text-decoration:none;
+}
+
+/* ──────────────── Layout ──────────────── */
+.container{max-width:960px;margin:0 auto;padding:0 1.5rem}
+section{padding:4rem 0}
+section+section{border-top:1px solid var(--border)}
+
+h2{
+  font-size:1.9rem;font-weight:800;letter-spacing:-.02em;
+  margin-bottom:.4rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+h2 .icon{font-size:1.5rem}
+h3{font-size:1.25rem;font-weight:700;margin:2rem 0 .6rem;color:var(--accent2)}
+h4{font-size:1.05rem;font-weight:600;margin:1.5rem 0 .4rem;color:var(--cyan)}
+p,li{color:var(--text-dim);font-size:.95rem}
+ul,ol{padding-left:1.5rem;margin:.6rem 0}
+li{margin:.3rem 0}
+strong{color:var(--text);font-weight:600}
+
+/* Cards */
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.5rem;
+  margin:1.2rem 0;
+  box-shadow:var(--shadow);
+}
+.card.highlight{border-color:var(--accent);border-width:1.5px}
+
+/* Complexity table */
+.complexity{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:.7rem;
+  margin:1rem 0;
+}
+.cx-item{
+  background:var(--bg-input);
+  border-radius:10px;
+  padding:.8rem 1rem;
+  text-align:center;
+}
+.cx-item .cx-label{font-size:.72rem;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em}
+.cx-item .cx-val{font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;margin-top:.2rem}
+.cx-best  .cx-val{color:var(--green)}
+.cx-avg   .cx-val{color:var(--yellow)}
+.cx-worst .cx-val{color:var(--red)}
+.cx-space .cx-val{color:var(--cyan)}
+
+/* Code blocks */
+.code-wrapper{
+  position:relative;
+  margin:1rem 0;
+  border-radius:var(--radius);
+  overflow:hidden;
+  border:1px solid var(--border);
+}
+.code-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.5rem 1rem;
+  background:#161b22;
+  border-bottom:1px solid var(--border);
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--text-dim);
+}
+.code-header .lang-badge{
+  background:rgba(251,191,36,.12);
+  color:var(--yellow);
+  padding:.15rem .55rem;
+  border-radius:6px;
+  font-size:.7rem;
+  font-family:'JetBrains Mono',monospace;
+}
+.copy-btn{
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--border-hl);
+  color:var(--text-dim);
+  padding:.25rem .65rem;
+  border-radius:6px;
+  font-size:.72rem;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  transition:all .2s;
+}
+.copy-btn:hover{background:rgba(99,102,241,.2);color:var(--accent2);border-color:var(--accent)}
+pre{
+  background:var(--bg-code);
+  padding:1.2rem 1.4rem;
+  overflow-x:auto;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  line-height:1.65;
+  color:#c9d1d9;
+}
+
+/* Syntax highlighting */
+.kw{color:#ff7b72}
+.tp{color:#79c0ff}
+.fn{color:#d2a8ff}
+.st{color:#a5d6ff}
+.cm{color:#8b949e;font-style:italic}
+.nu{color:#79c0ff}
+.op{color:#ff7b72}
+.an{color:#ffa657}
+
+/* ──────────────── Visualizer ──────────────── */
+.viz-section{margin:1.5rem 0}
+.viz-controls{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;
+  margin-bottom:1rem;
+}
+.viz-btn{
+  padding:.5rem 1.2rem;
+  border-radius:8px;
+  border:1px solid var(--border-hl);
+  background:var(--bg-input);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:.82rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .2s;
+}
+.viz-btn:hover{border-color:var(--accent);color:var(--accent2)}
+.viz-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.viz-btn.primary:hover{background:#4f46e5}
+.viz-btn:disabled{opacity:.4;cursor:not-allowed}
+.viz-btn.reset{background:transparent;border-color:var(--border-hl);color:var(--text-dim)}
+
+.speed-control{display:flex;align-items:center;gap:.4rem;margin-left:auto}
+.speed-control label{font-size:.78rem;color:var(--text-dim);font-weight:500}
+.speed-control input[type=range]{
+  width:80px;accent-color:var(--accent);
+}
+
+.viz-canvas{
+  background:var(--bg-input);
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  padding:1.2rem;
+  min-height:220px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:3px;
+  position:relative;
+}
+.bar{
+  flex:1;
+  max-width:40px;
+  background:var(--accent);
+  border-radius:4px 4px 0 0;
+  transition:height .08s ease, background .15s;
+  position:relative;
+  min-width:6px;
+}
+.bar.active{background:var(--orange)}
+.bar.compare{background:var(--pink)}
+.bar.sorted{background:var(--green)}
+.bar.pivot{background:var(--yellow)}
+.bar .bar-val{
+  position:absolute;
+  top:-18px;left:50%;transform:translateX(-50%);
+  font-size:.6rem;
+  font-family:'JetBrains Mono',monospace;
+  color:var(--text-dim);
+  white-space:nowrap;
+}
+
+.viz-status{
+  margin-top:.7rem;
+  font-size:.8rem;
+  color:var(--text-dim);
+  font-family:'JetBrains Mono',monospace;
+  min-height:1.4em;
+}
+
+/* ──────────────── Step-by-Step Trace ──────────────── */
+.trace-section{margin:1.5rem 0}
+.trace-controls{
+  display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;
+  margin-bottom:1rem;
+}
+.trace-container{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.2rem;
+  overflow-x:auto;
+}
+.trace-row{
+  display:flex;
+  align-items:center;
+  gap:.4rem;
+  margin-bottom:.5rem;
+  padding:.5rem .7rem;
+  border-radius:8px;
+  background:var(--bg-input);
+  transition:background .2s;
+}
+.trace-row.active-row{
+  background:rgba(99,102,241,.12);
+  border:1px solid rgba(99,102,241,.25);
+}
+.trace-row.done-row{
+  background:rgba(52,211,153,.06);
+  border:1px solid rgba(52,211,153,.15);
+}
+.trace-label{
+  min-width:100px;
+  font-size:.75rem;
+  font-weight:700;
+  color:var(--accent2);
+  font-family:'JetBrains Mono',monospace;
+  flex-shrink:0;
+}
+.trace-cells{
+  display:flex;
+  gap:3px;
+  flex:1;
+}
+.trace-cell{
+  width:40px;
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:6px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.8rem;
+  font-weight:700;
+  border:2px solid transparent;
+  transition:all .25s;
+  flex-shrink:0;
+}
+.trace-cell.cell-default{background:var(--bg);color:var(--text-dim);border-color:var(--border)}
+.trace-cell.cell-comparing{background:rgba(244,114,182,.15);color:var(--pink);border-color:var(--pink)}
+.trace-cell.cell-active{background:rgba(251,146,60,.15);color:var(--orange);border-color:var(--orange)}
+.trace-cell.cell-sorted{background:rgba(52,211,153,.12);color:var(--green);border-color:var(--green)}
+.trace-cell.cell-key{background:rgba(251,191,36,.15);color:var(--yellow);border-color:var(--yellow)}
+.trace-cell.cell-pivot{background:rgba(167,139,250,.15);color:var(--purple);border-color:var(--purple)}
+.trace-cell.cell-swap{background:rgba(34,211,238,.15);color:var(--cyan);border-color:var(--cyan)}
+.trace-cell.cell-merged{background:rgba(99,102,241,.15);color:var(--accent2);border-color:var(--accent)}
+.trace-desc{
+  font-size:.78rem;
+  color:var(--text-dim);
+  margin-left:.6rem;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.trace-nav{
+  display:flex;align-items:center;gap:.5rem;
+  margin-top:1rem;
+}
+.trace-nav .trace-info{
+  font-size:.78rem;
+  color:var(--text-dim);
+  font-family:'JetBrains Mono',monospace;
+  margin-left:.5rem;
+}
+.trace-legend{
+  display:flex;flex-wrap:wrap;gap:.8rem;
+  margin-bottom:.8rem;
+}
+.trace-legend-item{
+  display:flex;align-items:center;gap:.35rem;
+  font-size:.72rem;
+  color:var(--text-dim);
+  font-weight:500;
+}
+.trace-legend-dot{
+  width:12px;height:12px;border-radius:3px;
+}
+
+/* ──────────────── Comparison Table ──────────────── */
+.cmp-table{
+  width:100%;
+  border-collapse:collapse;
+  margin:1.2rem 0;
+  font-size:.85rem;
+}
+.cmp-table th,.cmp-table td{
+  padding:.65rem .9rem;
+  border:1px solid var(--border);
+  text-align:center;
+}
+.cmp-table th{
+  background:rgba(99,102,241,.1);
+  color:var(--accent2);
+  font-weight:700;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.cmp-table td{color:var(--text-dim)}
+.cmp-table tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+.cmp-table code{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.8rem;
+  color:var(--cyan);
+}
+
+/* ──────────────── Footer ──────────────── */
+footer{
+  text-align:center;
+  padding:3rem 1.5rem;
+  border-top:1px solid var(--border);
+  color:var(--text-dim);
+  font-size:.82rem;
+}
+
+/* ──────────────── Responsive ──────────────── */
+@media(max-width:640px){
+  .hero{padding:3rem 1rem 1.5rem}
+  section{padding:2.5rem 0}
+  .nav-bar{justify-content:flex-start}
+  .creator-inner{flex-direction:column;gap:.3rem;padding:.8rem 1.4rem}
+  .speed-control{margin-left:0;margin-top:.4rem;width:100%}
+  .trace-cell{width:32px;height:32px;font-size:.7rem}
+  .trace-label{min-width:70px;font-size:.65rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HERO ════════════════════ -->
+<header class="hero">
+  <span class="hero-badge">CS Course — Data Structures &amp; Algorithms</span>
+  <h1>Sorting Algorithms</h1>
+  <p class="sub">A comprehensive, interactive guide to understanding, implementing, and visualizing the most essential sorting algorithms in computer science.</p>
+</header>
+
+<!-- Creator -->
+<div class="creator">
+  <div class="creator-inner">
+    <span class="label">Created by</span>
+    <span class="name">Khaled Sokkar</span>
+    <span class="title">Teaching Assistant &amp; Offensive Security Engineer</span>
+  </div>
+</div>
+
+<!-- ════════════════════ NAV ════════════════════ -->
+<nav class="nav-bar" id="mainNav">
+  <a href="#what">What &amp; Why</a>
+  <a href="#selection">Selection Sort</a>
+  <a href="#insertion">Insertion Sort</a>
+  <a href="#merge">Merge Sort</a>
+  <a href="#heap">Heapsort</a>
+  <a href="#builtin">Java Built-in</a>
+  <a href="#compare">Comparison</a>
+</nav>
+
+<!-- ════════════════════ WHAT & WHY ════════════════════ -->
+<section id="what">
+<div class="container">
+  <h2><span class="icon">📖</span> What are Sorting Algorithms?</h2>
+  <div class="card">
+    <p>A <strong>sorting algorithm</strong> is a well-defined sequence of steps (an algorithm) that takes a collection of elements — such as an array or list — and rearranges them into a specific order, typically <strong>ascending</strong> or <strong>descending</strong>.</p>
+    <p style="margin-top:.8rem">Formally, given an input sequence <code>&lt;a₁, a₂, …, aₙ&gt;</code>, a sorting algorithm produces a permutation <code>&lt;a'₁, a'₂, …, a'ₙ&gt;</code> such that <code>a'₁ ≤ a'₂ ≤ … ≤ a'ₙ</code>.</p>
+    <h4>Key Properties of Sorting Algorithms</h4>
+    <ul>
+      <li><strong>Stability:</strong> A stable sort preserves the relative order of elements with equal keys.</li>
+      <li><strong>In-place:</strong> An in-place sort uses only O(1) extra memory beyond the input array itself.</li>
+      <li><strong>Comparison-based:</strong> Most sorting algorithms compare pairs of elements. The theoretical lower bound is <strong>O(n log n)</strong>.</li>
+      <li><strong>Adaptive:</strong> An adaptive sort runs faster on partially sorted input (e.g., Insertion Sort is O(n) when already sorted).</li>
+    </ul>
+  </div>
+
+  <h2 style="margin-top:2.5rem"><span class="icon">🎯</span> Why Do We Need Sorting?</h2>
+  <div class="card">
+    <p>Sorting is one of the most fundamental operations in computer science:</p>
+    <ul>
+      <li><strong>Efficient Searching:</strong> Binary search runs in O(log n) — but requires sorted data.</li>
+      <li><strong>Data Organization:</strong> Alphabetical lists, leaderboards, chronological events.</li>
+      <li><strong>Duplicate Detection:</strong> In a sorted array, duplicates are adjacent — trivial to find in O(n).</li>
+      <li><strong>Database Operations:</strong> SQL <code>ORDER BY</code>, indexing, and merge joins all depend on sorted data.</li>
+      <li><strong>Algorithm Building Block:</strong> Kruskal's MST, closest-pair, convex hull sort as a preprocessing step.</li>
+      <li><strong>Operating Systems:</strong> Process scheduling, memory management, file systems.</li>
+      <li><strong>Graphics:</strong> Rendering pipelines sort objects by depth; sweep-line algorithms need sorted events.</li>
+    </ul>
+    <p style="margin-top:.8rem">Choosing the right algorithm depends on <strong>data size</strong>, <strong>partial ordering</strong>, <strong>memory constraints</strong>, and <strong>stability</strong> requirements.</p>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ SELECTION SORT ════════════════════ -->
+<section id="selection">
+<div class="container">
+  <h2><span class="icon">🔍</span> Selection Sort</h2>
+  <div class="card">
+    <p><strong>Selection Sort</strong> repeatedly finds the <strong>minimum element</strong> from the unsorted portion and swaps it with the element at the current position.</p>
+    <h4>How It Works</h4>
+    <ol>
+      <li>Start at index <code>i = 0</code>.</li>
+      <li>Scan <code>[i .. n-1]</code> to find the minimum element.</li>
+      <li>Swap the minimum with the element at index <code>i</code>.</li>
+      <li>Move to <code>i + 1</code> and repeat.</li>
+    </ol>
+    <h4>Characteristics</h4>
+    <ul>
+      <li><strong>Not stable</strong> — swap can change relative order of equal elements.</li>
+      <li><strong>In-place</strong> — O(1) extra memory.</li>
+      <li><strong>Not adaptive</strong> — always O(n²) comparisons.</li>
+      <li>Minimum number of swaps: exactly <strong>n − 1</strong> in the worst case.</li>
+    </ul>
+  </div>
+
+  <div class="complexity">
+    <div class="cx-item cx-best"><div class="cx-label">Best Case</div><div class="cx-val">O(n²)</div></div>
+    <div class="cx-item cx-avg"><div class="cx-label">Average Case</div><div class="cx-val">O(n²)</div></div>
+    <div class="cx-item cx-worst"><div class="cx-label">Worst Case</div><div class="cx-val">O(n²)</div></div>
+    <div class="cx-item cx-space"><div class="cx-label">Space</div><div class="cx-val">O(1)</div></div>
+  </div>
+
+  <div class="code-wrapper">
+    <div class="code-header"><span class="lang-badge">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="tp">SelectionSort</span> {
+
+    <span class="cm">/**
+     * Sorts an array in ascending order using the Selection Sort algorithm.
+     *
+     * IDEA: On each pass, find the smallest element in the unsorted
+     *       region and swap it into its correct position.
+     *
+     * Time Complexity : O(n²) for ALL cases (best, average, worst)
+     *                   — we always scan the remaining unsorted portion.
+     * Space Complexity: O(1) — only a few extra variables are used.
+     */</span>
+    <span class="kw">public static void</span> <span class="fn">selectionSort</span>(<span class="kw">int</span>[] arr) {
+        <span class="kw">int</span> n = arr.length;
+
+        <span class="cm">// Move the boundary of the sorted section one element at a time</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; n - <span class="nu">1</span>; i++) {
+
+            <span class="cm">// Assume the current index holds the minimum</span>
+            <span class="kw">int</span> minIdx = i;
+
+            <span class="cm">// Scan the unsorted section to find the true minimum</span>
+            <span class="kw">for</span> (<span class="kw">int</span> j = i + <span class="nu">1</span>; j &lt; n; j++) {
+                <span class="kw">if</span> (arr[j] &lt; arr[minIdx]) {
+                    minIdx = j;   <span class="cm">// Update index of the minimum element</span>
+                }
+            }
+
+            <span class="cm">// Swap the found minimum with the first unsorted element</span>
+            <span class="kw">if</span> (minIdx != i) {
+                <span class="kw">int</span> temp = arr[i];
+                arr[i]      = arr[minIdx];
+                arr[minIdx] = temp;
+            }
+        }
+    }
+
+    <span class="cm">// ─── Driver ───</span>
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="kw">int</span>[] data = {<span class="nu">64</span>, <span class="nu">25</span>, <span class="nu">12</span>, <span class="nu">22</span>, <span class="nu">11</span>};
+        <span class="fn">selectionSort</span>(data);
+        <span class="tp">System</span>.out.println(<span class="tp">java.util.Arrays</span>.<span class="fn">toString</span>(data));
+        <span class="cm">// Output: [11, 12, 22, 25, 64]</span>
+    }
+}</pre>
+  </div>
+
+  <!-- Step-by-Step Trace -->
+  <h3>Step-by-Step Visualization</h3>
+  <div class="trace-section">
+    <div class="trace-legend">
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--pink)"></div>Comparing</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--orange)"></div>Min Found</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--cyan)"></div>Swapping</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--green)"></div>Sorted</div>
+    </div>
+    <div class="trace-controls">
+      <button class="viz-btn primary" onclick="tracePlay('selection')">Play</button>
+      <button class="viz-btn" onclick="traceStepForward('selection')">Next Step</button>
+      <button class="viz-btn" onclick="traceStepBack('selection')">Prev Step</button>
+      <button class="viz-btn reset" onclick="traceReset('selection')">Reset</button>
+      <button class="viz-btn" onclick="traceNewArray('selection')">New Array</button>
+      <div class="speed-control">
+        <label>Speed</label>
+        <input type="range" min="1" max="10" value="4" id="trace-speed-selection">
+      </div>
+    </div>
+    <div class="trace-container" id="trace-selection"></div>
+    <div class="trace-nav">
+      <div class="trace-info" id="trace-info-selection">Click Play or Next Step to begin</div>
+    </div>
+  </div>
+
+  <!-- Bar Playground -->
+  <h3>Interactive Playground</h3>
+  <div class="viz-section" id="viz-selection">
+    <div class="viz-controls">
+      <button class="viz-btn primary" onclick="startViz('selection')">Start</button>
+      <button class="viz-btn" onclick="stepViz('selection')">Step</button>
+      <button class="viz-btn reset" onclick="resetViz('selection')">Reset</button>
+      <button class="viz-btn" onclick="randomizeViz('selection')">Randomize</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="5" id="speed-selection"></div>
+    </div>
+    <div class="viz-canvas" id="canvas-selection"></div>
+    <div class="viz-status" id="status-selection">Press <strong>Start</strong> to begin or <strong>Step</strong> to advance one step at a time.</div>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ INSERTION SORT ════════════════════ -->
+<section id="insertion">
+<div class="container">
+  <h2><span class="icon">➡️</span> Insertion Sort</h2>
+  <div class="card">
+    <p><strong>Insertion Sort</strong> builds the sorted array one element at a time by picking the next unsorted element and <strong>inserting</strong> it into its correct position — like sorting playing cards in hand.</p>
+    <h4>How It Works</h4>
+    <ol>
+      <li>Start at index <code>i = 1</code> (first element is trivially sorted).</li>
+      <li>Store the current element as <code>key</code>.</li>
+      <li>Compare <code>key</code> with each element in the sorted section (right to left).</li>
+      <li>Shift elements greater than <code>key</code> one position right.</li>
+      <li>Insert <code>key</code> into the gap.</li>
+    </ol>
+    <h4>Characteristics</h4>
+    <ul>
+      <li><strong>Stable</strong> — equal elements remain in original order.</li>
+      <li><strong>In-place</strong> — O(1) extra memory.</li>
+      <li><strong>Adaptive</strong> — O(n) on nearly sorted data.</li>
+      <li>Used as base-case sort in Timsort and Introsort.</li>
+    </ul>
+  </div>
+
+  <div class="complexity">
+    <div class="cx-item cx-best"><div class="cx-label">Best Case</div><div class="cx-val">O(n)</div></div>
+    <div class="cx-item cx-avg"><div class="cx-label">Average Case</div><div class="cx-val">O(n²)</div></div>
+    <div class="cx-item cx-worst"><div class="cx-label">Worst Case</div><div class="cx-val">O(n²)</div></div>
+    <div class="cx-item cx-space"><div class="cx-label">Space</div><div class="cx-val">O(1)</div></div>
+  </div>
+
+  <div class="code-wrapper">
+    <div class="code-header"><span class="lang-badge">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="tp">InsertionSort</span> {
+
+    <span class="cm">/**
+     * Sorts an array in ascending order using the Insertion Sort algorithm.
+     *
+     * IDEA: Take each element and "insert" it into the correct position
+     *       within the already-sorted prefix of the array.
+     *
+     * Time Complexity:
+     *   Best  O(n)   — when the array is already sorted (inner loop never runs).
+     *   Avg   O(n²)  — on average, each element is compared with half the sorted section.
+     *   Worst O(n²)  — when the array is sorted in reverse order.
+     *
+     * Space Complexity: O(1) — sorting is done in-place.
+     */</span>
+    <span class="kw">public static void</span> <span class="fn">insertionSort</span>(<span class="kw">int</span>[] arr) {
+        <span class="kw">int</span> n = arr.length;
+
+        <span class="cm">// Start from the second element; the first is already "sorted"</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">1</span>; i &lt; n; i++) {
+
+            <span class="cm">// The element to be inserted into the sorted section</span>
+            <span class="kw">int</span> key = arr[i];
+
+            <span class="cm">// Start comparing with the element just before index i</span>
+            <span class="kw">int</span> j = i - <span class="nu">1</span>;
+
+            <span class="cm">// Shift elements of arr[0..i-1] that are greater than key
+            // one position to the right to make room for key</span>
+            <span class="kw">while</span> (j >= <span class="nu">0</span> &amp;&amp; arr[j] > key) {
+                arr[j + <span class="nu">1</span>] = arr[j];   <span class="cm">// Shift element right</span>
+                j--;                  <span class="cm">// Move pointer left</span>
+            }
+
+            <span class="cm">// Place key in its correct sorted position</span>
+            arr[j + <span class="nu">1</span>] = key;
+        }
+    }
+
+    <span class="cm">// ─── Driver ───</span>
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="kw">int</span>[] data = {<span class="nu">12</span>, <span class="nu">11</span>, <span class="nu">13</span>, <span class="nu">5</span>, <span class="nu">6</span>};
+        <span class="fn">insertionSort</span>(data);
+        <span class="tp">System</span>.out.println(<span class="tp">java.util.Arrays</span>.<span class="fn">toString</span>(data));
+        <span class="cm">// Output: [5, 6, 11, 12, 13]</span>
+    }
+}</pre>
+  </div>
+
+  <!-- Step-by-Step Trace -->
+  <h3>Step-by-Step Visualization</h3>
+  <div class="trace-section">
+    <div class="trace-legend">
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--yellow)"></div>Key</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--pink)"></div>Comparing</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--orange)"></div>Shifting</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--cyan)"></div>Inserted</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--green)"></div>Sorted</div>
+    </div>
+    <div class="trace-controls">
+      <button class="viz-btn primary" onclick="tracePlay('insertion')">Play</button>
+      <button class="viz-btn" onclick="traceStepForward('insertion')">Next Step</button>
+      <button class="viz-btn" onclick="traceStepBack('insertion')">Prev Step</button>
+      <button class="viz-btn reset" onclick="traceReset('insertion')">Reset</button>
+      <button class="viz-btn" onclick="traceNewArray('insertion')">New Array</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="4" id="trace-speed-insertion"></div>
+    </div>
+    <div class="trace-container" id="trace-insertion"></div>
+    <div class="trace-nav">
+      <div class="trace-info" id="trace-info-insertion">Click Play or Next Step to begin</div>
+    </div>
+  </div>
+
+  <h3>Interactive Playground</h3>
+  <div class="viz-section" id="viz-insertion">
+    <div class="viz-controls">
+      <button class="viz-btn primary" onclick="startViz('insertion')">Start</button>
+      <button class="viz-btn" onclick="stepViz('insertion')">Step</button>
+      <button class="viz-btn reset" onclick="resetViz('insertion')">Reset</button>
+      <button class="viz-btn" onclick="randomizeViz('insertion')">Randomize</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="5" id="speed-insertion"></div>
+    </div>
+    <div class="viz-canvas" id="canvas-insertion"></div>
+    <div class="viz-status" id="status-insertion">Press <strong>Start</strong> to begin or <strong>Step</strong> to advance one step at a time.</div>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ MERGE SORT ════════════════════ -->
+<section id="merge">
+<div class="container">
+  <h2><span class="icon">🔀</span> Merge Sort</h2>
+  <div class="card">
+    <p><strong>Merge Sort</strong> is a classic <strong>divide-and-conquer</strong> algorithm. It recursively divides the array in half, sorts each half, then <strong>merges</strong> the sorted halves.</p>
+    <h4>How It Works</h4>
+    <ol>
+      <li><strong>Divide:</strong> Split the array into two halves at the midpoint.</li>
+      <li><strong>Conquer:</strong> Recursively sort each half.</li>
+      <li><strong>Combine:</strong> Merge the two sorted halves by comparing elements from each.</li>
+    </ol>
+    <h4>Characteristics</h4>
+    <ul>
+      <li><strong>Stable</strong> — equal elements retain their original relative order.</li>
+      <li><strong>Not in-place</strong> — requires O(n) auxiliary space.</li>
+      <li><strong>Guaranteed O(n log n)</strong> — no worst-case degradation.</li>
+      <li>Excellent for linked lists and external sorting.</li>
+    </ul>
+  </div>
+
+  <div class="complexity">
+    <div class="cx-item cx-best"><div class="cx-label">Best Case</div><div class="cx-val">O(n log n)</div></div>
+    <div class="cx-item cx-avg"><div class="cx-label">Average Case</div><div class="cx-val">O(n log n)</div></div>
+    <div class="cx-item cx-worst"><div class="cx-label">Worst Case</div><div class="cx-val">O(n log n)</div></div>
+    <div class="cx-item cx-space"><div class="cx-label">Space</div><div class="cx-val">O(n)</div></div>
+  </div>
+
+  <div class="code-wrapper">
+    <div class="code-header"><span class="lang-badge">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="tp">MergeSort</span> {
+
+    <span class="cm">/**
+     * Entry point: sorts arr[0..arr.length-1] using Merge Sort.
+     *
+     * IDEA (Divide & Conquer):
+     *   1. Split the array in half.
+     *   2. Recursively sort each half.
+     *   3. Merge the two sorted halves into one sorted array.
+     *
+     * Time Complexity : O(n log n) for ALL cases.
+     *   - We divide log n times, and each level does O(n) work for merging.
+     * Space Complexity: O(n) — temporary arrays used during the merge step.
+     */</span>
+    <span class="kw">public static void</span> <span class="fn">mergeSort</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> right) {
+        <span class="cm">// Base case: a single element (or empty) is already sorted</span>
+        <span class="kw">if</span> (left &lt; right) {
+            <span class="cm">// Find the midpoint to avoid overflow</span>
+            <span class="kw">int</span> mid = left + (right - left) / <span class="nu">2</span>;
+
+            <span class="cm">// Recursively sort the left half</span>
+            <span class="fn">mergeSort</span>(arr, left, mid);
+
+            <span class="cm">// Recursively sort the right half</span>
+            <span class="fn">mergeSort</span>(arr, mid + <span class="nu">1</span>, right);
+
+            <span class="cm">// Merge the two sorted halves</span>
+            <span class="fn">merge</span>(arr, left, mid, right);
+        }
+    }
+
+    <span class="cm">/**
+     * Merges two sorted subarrays:
+     *   - arr[left..mid]    (left half)
+     *   - arr[mid+1..right] (right half)
+     * into a single sorted subarray arr[left..right].
+     */</span>
+    <span class="kw">private static void</span> <span class="fn">merge</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> left, <span class="kw">int</span> mid, <span class="kw">int</span> right) {
+        <span class="cm">// Sizes of the two subarrays</span>
+        <span class="kw">int</span> n1 = mid - left + <span class="nu">1</span>;
+        <span class="kw">int</span> n2 = right - mid;
+
+        <span class="cm">// Create temporary arrays and copy data into them</span>
+        <span class="kw">int</span>[] L = <span class="kw">new int</span>[n1];
+        <span class="kw">int</span>[] R = <span class="kw">new int</span>[n2];
+
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; n1; i++) L[i] = arr[left + i];
+        <span class="kw">for</span> (<span class="kw">int</span> j = <span class="nu">0</span>; j &lt; n2; j++) R[j] = arr[mid + <span class="nu">1</span> + j];
+
+        <span class="cm">// Merge the temp arrays back into arr[left..right]</span>
+        <span class="kw">int</span> i = <span class="nu">0</span>, j = <span class="nu">0</span>, k = left;
+
+        <span class="kw">while</span> (i &lt; n1 &amp;&amp; j &lt; n2) {
+            <span class="kw">if</span> (L[i] &lt;= R[j]) {       <span class="cm">// &lt;= ensures stability</span>
+                arr[k++] = L[i++];
+            } <span class="kw">else</span> {
+                arr[k++] = R[j++];
+            }
+        }
+
+        <span class="cm">// Copy any remaining elements from the left half</span>
+        <span class="kw">while</span> (i &lt; n1) arr[k++] = L[i++];
+
+        <span class="cm">// Copy any remaining elements from the right half</span>
+        <span class="kw">while</span> (j &lt; n2) arr[k++] = R[j++];
+    }
+
+    <span class="cm">// ─── Driver ───</span>
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="kw">int</span>[] data = {<span class="nu">38</span>, <span class="nu">27</span>, <span class="nu">43</span>, <span class="nu">3</span>, <span class="nu">9</span>, <span class="nu">82</span>, <span class="nu">10</span>};
+        <span class="fn">mergeSort</span>(data, <span class="nu">0</span>, data.length - <span class="nu">1</span>);
+        <span class="tp">System</span>.out.println(<span class="tp">java.util.Arrays</span>.<span class="fn">toString</span>(data));
+        <span class="cm">// Output: [3, 9, 10, 27, 38, 43, 82]</span>
+    }
+}</pre>
+  </div>
+
+  <!-- Step-by-Step Trace -->
+  <h3>Step-by-Step Visualization</h3>
+  <div class="trace-section">
+    <div class="trace-legend">
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--purple)"></div>Dividing</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--pink)"></div>Comparing</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--accent2)"></div>Merging</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--green)"></div>Sorted</div>
+    </div>
+    <div class="trace-controls">
+      <button class="viz-btn primary" onclick="tracePlay('merge')">Play</button>
+      <button class="viz-btn" onclick="traceStepForward('merge')">Next Step</button>
+      <button class="viz-btn" onclick="traceStepBack('merge')">Prev Step</button>
+      <button class="viz-btn reset" onclick="traceReset('merge')">Reset</button>
+      <button class="viz-btn" onclick="traceNewArray('merge')">New Array</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="4" id="trace-speed-merge"></div>
+    </div>
+    <div class="trace-container" id="trace-merge"></div>
+    <div class="trace-nav">
+      <div class="trace-info" id="trace-info-merge">Click Play or Next Step to begin</div>
+    </div>
+  </div>
+
+  <h3>Interactive Playground</h3>
+  <div class="viz-section" id="viz-merge">
+    <div class="viz-controls">
+      <button class="viz-btn primary" onclick="startViz('merge')">Start</button>
+      <button class="viz-btn" onclick="stepViz('merge')">Step</button>
+      <button class="viz-btn reset" onclick="resetViz('merge')">Reset</button>
+      <button class="viz-btn" onclick="randomizeViz('merge')">Randomize</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="5" id="speed-merge"></div>
+    </div>
+    <div class="viz-canvas" id="canvas-merge"></div>
+    <div class="viz-status" id="status-merge">Press <strong>Start</strong> to begin or <strong>Step</strong> to advance one step at a time.</div>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ HEAPSORT ════════════════════ -->
+<section id="heap">
+<div class="container">
+  <h2><span class="icon">🏗️</span> Heapsort</h2>
+  <div class="card">
+    <p><strong>Heapsort</strong> uses a <strong>binary heap</strong> data structure. It builds a max-heap, then repeatedly extracts the maximum (root) and places it at the end.</p>
+    <h4>How It Works</h4>
+    <ol>
+      <li><strong>Build Max-Heap:</strong> Rearrange so every parent &ge; its children.</li>
+      <li><strong>Extract Max:</strong> Swap root with last unsorted element, shrink heap by one.</li>
+      <li><strong>Restore Heap:</strong> Call <code>heapify</code> on root to restore property.</li>
+      <li>Repeat until heap size is 1.</li>
+    </ol>
+    <h4>Characteristics</h4>
+    <ul>
+      <li><strong>Not stable</strong> — swap with last element breaks relative order.</li>
+      <li><strong>In-place</strong> — O(1) extra memory.</li>
+      <li><strong>Guaranteed O(n log n)</strong> — no worst-case degradation.</li>
+    </ul>
+  </div>
+
+  <div class="complexity">
+    <div class="cx-item cx-best"><div class="cx-label">Best Case</div><div class="cx-val">O(n log n)</div></div>
+    <div class="cx-item cx-avg"><div class="cx-label">Average Case</div><div class="cx-val">O(n log n)</div></div>
+    <div class="cx-item cx-worst"><div class="cx-label">Worst Case</div><div class="cx-val">O(n log n)</div></div>
+    <div class="cx-item cx-space"><div class="cx-label">Space</div><div class="cx-val">O(1)</div></div>
+  </div>
+
+  <div class="code-wrapper">
+    <div class="code-header"><span class="lang-badge">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">public class</span> <span class="tp">HeapSort</span> {
+
+    <span class="cm">/**
+     * Sorts an array in ascending order using the Heapsort algorithm.
+     *
+     * IDEA:
+     *   1. Build a max-heap so the largest element is at the root.
+     *   2. Swap the root with the last element, shrink the heap by 1.
+     *   3. Re-heapify the root. Repeat until sorted.
+     *
+     * Time Complexity : O(n log n) for ALL cases.
+     *   - Building the heap is O(n).
+     *   - Extracting n elements each costs O(log n).
+     * Space Complexity: O(1) — fully in-place.
+     */</span>
+    <span class="kw">public static void</span> <span class="fn">heapSort</span>(<span class="kw">int</span>[] arr) {
+        <span class="kw">int</span> n = arr.length;
+
+        <span class="cm">// ── Phase 1: Build Max-Heap ──
+        // Start from the last non-leaf node (n/2 - 1) and heapify
+        // each node going up to the root.</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = n / <span class="nu">2</span> - <span class="nu">1</span>; i >= <span class="nu">0</span>; i--) {
+            <span class="fn">heapify</span>(arr, n, i);
+        }
+
+        <span class="cm">// ── Phase 2: Extract elements from the heap one by one ──</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = n - <span class="nu">1</span>; i > <span class="nu">0</span>; i--) {
+            <span class="cm">// Move current root (max) to the end of the array</span>
+            <span class="kw">int</span> temp = arr[<span class="nu">0</span>];
+            arr[<span class="nu">0</span>] = arr[i];
+            arr[i] = temp;
+
+            <span class="cm">// Restore the max-heap property for the reduced heap</span>
+            <span class="fn">heapify</span>(arr, i, <span class="nu">0</span>);
+        }
+    }
+
+    <span class="cm">/**
+     * Ensures the subtree rooted at index i satisfies max-heap property.
+     *
+     * @param arr  the array representing the heap
+     * @param n    the size of the heap (may be less than arr.length)
+     * @param i    the index of the root of the subtree to heapify
+     */</span>
+    <span class="kw">private static void</span> <span class="fn">heapify</span>(<span class="kw">int</span>[] arr, <span class="kw">int</span> n, <span class="kw">int</span> i) {
+        <span class="kw">int</span> largest = i;           <span class="cm">// Assume root is the largest</span>
+        <span class="kw">int</span> left    = <span class="nu">2</span> * i + <span class="nu">1</span>;    <span class="cm">// Left child index</span>
+        <span class="kw">int</span> right   = <span class="nu">2</span> * i + <span class="nu">2</span>;    <span class="cm">// Right child index</span>
+
+        <span class="cm">// If left child exists and is greater than root</span>
+        <span class="kw">if</span> (left &lt; n &amp;&amp; arr[left] > arr[largest])
+            largest = left;
+
+        <span class="cm">// If right child exists and is greater than current largest</span>
+        <span class="kw">if</span> (right &lt; n &amp;&amp; arr[right] > arr[largest])
+            largest = right;
+
+        <span class="cm">// If the largest element is not the root, swap and recurse</span>
+        <span class="kw">if</span> (largest != i) {
+            <span class="kw">int</span> swap = arr[i];
+            arr[i]       = arr[largest];
+            arr[largest] = swap;
+
+            <span class="cm">// Recursively heapify the affected subtree</span>
+            <span class="fn">heapify</span>(arr, n, largest);
+        }
+    }
+
+    <span class="cm">// ─── Driver ───</span>
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="kw">int</span>[] data = {<span class="nu">12</span>, <span class="nu">11</span>, <span class="nu">13</span>, <span class="nu">5</span>, <span class="nu">6</span>, <span class="nu">7</span>};
+        <span class="fn">heapSort</span>(data);
+        <span class="tp">System</span>.out.println(<span class="tp">java.util.Arrays</span>.<span class="fn">toString</span>(data));
+        <span class="cm">// Output: [5, 6, 7, 11, 12, 13]</span>
+    }
+}</pre>
+  </div>
+
+  <!-- Step-by-Step Trace -->
+  <h3>Step-by-Step Visualization</h3>
+  <div class="trace-section">
+    <div class="trace-legend">
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--pink)"></div>Comparing</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--cyan)"></div>Swapping</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--orange)"></div>Heapifying</div>
+      <div class="trace-legend-item"><div class="trace-legend-dot" style="background:var(--green)"></div>Sorted</div>
+    </div>
+    <div class="trace-controls">
+      <button class="viz-btn primary" onclick="tracePlay('heap')">Play</button>
+      <button class="viz-btn" onclick="traceStepForward('heap')">Next Step</button>
+      <button class="viz-btn" onclick="traceStepBack('heap')">Prev Step</button>
+      <button class="viz-btn reset" onclick="traceReset('heap')">Reset</button>
+      <button class="viz-btn" onclick="traceNewArray('heap')">New Array</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="4" id="trace-speed-heap"></div>
+    </div>
+    <div class="trace-container" id="trace-heap"></div>
+    <div class="trace-nav">
+      <div class="trace-info" id="trace-info-heap">Click Play or Next Step to begin</div>
+    </div>
+  </div>
+
+  <h3>Interactive Playground</h3>
+  <div class="viz-section" id="viz-heap">
+    <div class="viz-controls">
+      <button class="viz-btn primary" onclick="startViz('heap')">Start</button>
+      <button class="viz-btn" onclick="stepViz('heap')">Step</button>
+      <button class="viz-btn reset" onclick="resetViz('heap')">Reset</button>
+      <button class="viz-btn" onclick="randomizeViz('heap')">Randomize</button>
+      <div class="speed-control"><label>Speed</label><input type="range" min="1" max="10" value="5" id="speed-heap"></div>
+    </div>
+    <div class="viz-canvas" id="canvas-heap"></div>
+    <div class="viz-status" id="status-heap">Press <strong>Start</strong> to begin or <strong>Step</strong> to advance one step at a time.</div>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ JAVA BUILT-IN ════════════════════ -->
+<section id="builtin">
+<div class="container">
+  <h2><span class="icon">☕</span> Built-in Sorting Methods in Java</h2>
+  <div class="card">
+    <p>Java provides highly optimized sorting in <code>java.util.Arrays</code> and <code>java.util.Collections</code>.</p>
+
+    <h4>Arrays.sort() — Primitive Types</h4>
+    <p>Uses <strong>Dual-Pivot Quicksort</strong> (Java 7+). Optimizations include:</p>
+    <ul>
+      <li>Falls back to <strong>Insertion Sort</strong> for small subarrays (length &lt; 47).</li>
+      <li>Uses <strong>counting sort</strong> for <code>byte</code>, <code>short</code>, <code>char</code> with small range.</li>
+      <li><strong>Not stable</strong> — but stability is irrelevant for primitives.</li>
+    </ul>
+
+    <h4>Arrays.sort() — Objects</h4>
+    <p>Uses <strong>Timsort</strong> (hybrid Merge Sort + Insertion Sort):</p>
+    <ul>
+      <li>Exploits existing <strong>natural runs</strong> in the data.</li>
+      <li><strong>Stable</strong> — preserves order of equal elements.</li>
+      <li>Best case <strong>O(n)</strong> on sorted data; worst case <strong>O(n log n)</strong>.</li>
+    </ul>
+
+    <h4>Collections.sort()</h4>
+    <p>Converts List to array, calls <code>Arrays.sort()</code> (Timsort), writes back.</p>
+
+    <h4>Arrays.parallelSort()</h4>
+    <p>Parallel merge sort using ForkJoinPool. Significant speedup for large arrays (&gt;8192 elements).</p>
+  </div>
+
+  <div class="code-wrapper">
+    <div class="code-header"><span class="lang-badge">Java</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+<pre><span class="kw">import</span> java.util.Arrays;
+<span class="kw">import</span> java.util.Collections;
+<span class="kw">import</span> java.util.List;
+<span class="kw">import</span> java.util.ArrayList;
+<span class="kw">import</span> java.util.Comparator;
+
+<span class="kw">public class</span> <span class="tp">JavaBuiltInSorting</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 1. Arrays.sort() — Primitive Array
+        //    Uses Dual-Pivot Quicksort (not stable, but fast)
+        //    Time: O(n log n) average | Space: O(log n) stack
+        // ═══════════════════════════════════════════</span>
+        <span class="kw">int</span>[] primitives = {<span class="nu">5</span>, <span class="nu">3</span>, <span class="nu">8</span>, <span class="nu">1</span>, <span class="nu">9</span>, <span class="nu">2</span>};
+        <span class="tp">Arrays</span>.<span class="fn">sort</span>(primitives);
+        <span class="tp">System</span>.out.println(<span class="st">"Sorted primitives: "</span> + <span class="tp">Arrays</span>.<span class="fn">toString</span>(primitives));
+        <span class="cm">// Output: [1, 2, 3, 5, 8, 9]</span>
+
+        <span class="cm">// Sort a sub-range: indices [1, 4) → sorts elements at index 1, 2, 3</span>
+        <span class="kw">int</span>[] partial = {<span class="nu">9</span>, <span class="nu">7</span>, <span class="nu">3</span>, <span class="nu">5</span>, <span class="nu">1</span>};
+        <span class="tp">Arrays</span>.<span class="fn">sort</span>(partial, <span class="nu">1</span>, <span class="nu">4</span>);  <span class="cm">// Only sorts indices 1..3</span>
+        <span class="tp">System</span>.out.println(<span class="st">"Partial sort:      "</span> + <span class="tp">Arrays</span>.<span class="fn">toString</span>(partial));
+        <span class="cm">// Output: [9, 3, 5, 7, 1]</span>
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 2. Arrays.sort() — Object Array (Timsort, stable)
+        //    Time: O(n log n) worst | O(n) best | Space: O(n)
+        // ═══════════════════════════════════════════</span>
+        <span class="tp">String</span>[] names = {<span class="st">"Charlie"</span>, <span class="st">"Alice"</span>, <span class="st">"Bob"</span>, <span class="st">"David"</span>};
+        <span class="tp">Arrays</span>.<span class="fn">sort</span>(names);
+        <span class="tp">System</span>.out.println(<span class="st">"Sorted names:      "</span> + <span class="tp">Arrays</span>.<span class="fn">toString</span>(names));
+        <span class="cm">// Output: [Alice, Bob, Charlie, David]</span>
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 3. Custom Comparator — sort by string length
+        // ═══════════════════════════════════════════</span>
+        <span class="tp">String</span>[] words = {<span class="st">"banana"</span>, <span class="st">"fig"</span>, <span class="st">"cherry"</span>, <span class="st">"apple"</span>};
+        <span class="tp">Arrays</span>.<span class="fn">sort</span>(words, <span class="tp">Comparator</span>.<span class="fn">comparingInt</span>(<span class="tp">String</span>::length));
+        <span class="tp">System</span>.out.println(<span class="st">"By length:         "</span> + <span class="tp">Arrays</span>.<span class="fn">toString</span>(words));
+        <span class="cm">// Output: [fig, apple, banana, cherry]</span>
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 4. Collections.sort() — for List&lt;T&gt;
+        //    Internally uses Timsort (stable)
+        // ═══════════════════════════════════════════</span>
+        <span class="tp">List</span>&lt;<span class="tp">Integer</span>&gt; list = <span class="kw">new</span> <span class="tp">ArrayList</span>&lt;&gt;(<span class="tp">Arrays</span>.<span class="fn">asList</span>(<span class="nu">42</span>, <span class="nu">15</span>, <span class="nu">8</span>, <span class="nu">23</span>, <span class="nu">4</span>));
+        <span class="tp">Collections</span>.<span class="fn">sort</span>(list);
+        <span class="tp">System</span>.out.println(<span class="st">"Sorted list:       "</span> + list);
+        <span class="cm">// Output: [4, 8, 15, 23, 42]</span>
+
+        <span class="cm">// Descending order using reverseOrder()</span>
+        <span class="tp">Collections</span>.<span class="fn">sort</span>(list, <span class="tp">Collections</span>.<span class="fn">reverseOrder</span>());
+        <span class="tp">System</span>.out.println(<span class="st">"Descending:        "</span> + list);
+        <span class="cm">// Output: [42, 23, 15, 8, 4]</span>
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 5. List.sort() — Java 8+ convenience method
+        // ═══════════════════════════════════════════</span>
+        list.<span class="fn">sort</span>(<span class="tp">Comparator</span>.<span class="fn">naturalOrder</span>());
+        <span class="tp">System</span>.out.println(<span class="st">"List.sort():       "</span> + list);
+        <span class="cm">// Output: [4, 8, 15, 23, 42]</span>
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 6. Arrays.parallelSort() — multi-threaded merge sort
+        //    Uses ForkJoinPool; beneficial for large arrays (>8192)
+        //    Time: O(n log n) | Space: O(n)
+        // ═══════════════════════════════════════════</span>
+        <span class="kw">int</span>[] big = <span class="kw">new int</span>[<span class="nu">100_000</span>];
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nu">0</span>; i &lt; big.length; i++)
+            big[i] = (<span class="kw">int</span>) (<span class="tp">Math</span>.<span class="fn">random</span>() * <span class="nu">1_000_000</span>);
+        <span class="tp">Arrays</span>.<span class="fn">parallelSort</span>(big);
+        <span class="tp">System</span>.out.println(<span class="st">"parallelSort done. First 5: "</span>
+            + big[<span class="nu">0</span>] + <span class="st">", "</span> + big[<span class="nu">1</span>] + <span class="st">", "</span> + big[<span class="nu">2</span>] + <span class="st">", "</span> + big[<span class="nu">3</span>] + <span class="st">", "</span> + big[<span class="nu">4</span>]);
+
+        <span class="cm">// ═══════════════════════════════════════════
+        // 7. Sorting custom objects with Comparable interface
+        // ═══════════════════════════════════════════</span>
+        <span class="tp">Student</span>[] students = {
+            <span class="kw">new</span> <span class="tp">Student</span>(<span class="st">"Zara"</span>, <span class="nu">88</span>),
+            <span class="kw">new</span> <span class="tp">Student</span>(<span class="st">"Ali"</span>,  <span class="nu">95</span>),
+            <span class="kw">new</span> <span class="tp">Student</span>(<span class="st">"Mona"</span>, <span class="nu">72</span>)
+        };
+        <span class="tp">Arrays</span>.<span class="fn">sort</span>(students);
+        <span class="kw">for</span> (<span class="tp">Student</span> s : students)
+            <span class="tp">System</span>.out.println(s);
+        <span class="cm">// Output (sorted by grade descending):
+        //   Ali: 95
+        //   Zara: 88
+        //   Mona: 72</span>
+    }
+}
+
+<span class="cm">/**
+ * Example: a Student class implementing Comparable.
+ * Sorted by grade in descending order by default.
+ */</span>
+<span class="kw">class</span> <span class="tp">Student</span> <span class="kw">implements</span> <span class="tp">Comparable</span>&lt;<span class="tp">Student</span>&gt; {
+    <span class="tp">String</span> name;
+    <span class="kw">int</span>    grade;
+
+    <span class="tp">Student</span>(<span class="tp">String</span> name, <span class="kw">int</span> grade) {
+        <span class="kw">this</span>.name  = name;
+        <span class="kw">this</span>.grade = grade;
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public int</span> <span class="fn">compareTo</span>(<span class="tp">Student</span> other) {
+        <span class="kw">return</span> <span class="tp">Integer</span>.<span class="fn">compare</span>(other.grade, <span class="kw">this</span>.grade);
+    }
+
+    <span class="an">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="fn">toString</span>() {
+        <span class="kw">return</span> name + <span class="st">": "</span> + grade;
+    }
+}</pre>
+  </div>
+
+  <div class="card" style="margin-top:1.5rem">
+    <h4 style="margin-top:0">When to Use Which?</h4>
+    <table class="cmp-table">
+      <thead><tr><th>Method</th><th>Algorithm</th><th>Stable?</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr><td><code>Arrays.sort(int[])</code></td><td>Dual-Pivot Quicksort</td><td>No</td><td>Primitive arrays</td></tr>
+        <tr><td><code>Arrays.sort(Object[])</code></td><td>Timsort</td><td>Yes</td><td>Object arrays</td></tr>
+        <tr><td><code>Collections.sort()</code></td><td>Timsort</td><td>Yes</td><td>Any <code>List&lt;T&gt;</code></td></tr>
+        <tr><td><code>List.sort()</code></td><td>Timsort</td><td>Yes</td><td>Any <code>List&lt;T&gt;</code> (Java 8+)</td></tr>
+        <tr><td><code>Arrays.parallelSort()</code></td><td>Parallel Merge Sort</td><td>Yes</td><td>Large arrays on multi-core</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ COMPARISON ════════════════════ -->
+<section id="compare">
+<div class="container">
+  <h2><span class="icon">📊</span> Algorithm Comparison</h2>
+  <div class="card">
+    <table class="cmp-table">
+      <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th><th>In-Place</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Selection Sort</strong></td><td><code>O(n²)</code></td><td><code>O(n²)</code></td><td><code>O(n²)</code></td><td><code>O(1)</code></td><td>No</td><td>Yes</td></tr>
+        <tr><td><strong>Insertion Sort</strong></td><td><code>O(n)</code></td><td><code>O(n²)</code></td><td><code>O(n²)</code></td><td><code>O(1)</code></td><td>Yes</td><td>Yes</td></tr>
+        <tr><td><strong>Merge Sort</strong></td><td><code>O(n log n)</code></td><td><code>O(n log n)</code></td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td>Yes</td><td>No</td></tr>
+        <tr><td><strong>Heapsort</strong></td><td><code>O(n log n)</code></td><td><code>O(n log n)</code></td><td><code>O(n log n)</code></td><td><code>O(1)</code></td><td>No</td><td>Yes</td></tr>
+        <tr><td><strong>Timsort (Java)</strong></td><td><code>O(n)</code></td><td><code>O(n log n)</code></td><td><code>O(n log n)</code></td><td><code>O(n)</code></td><td>Yes</td><td>No</td></tr>
+        <tr><td><strong>Dual-Pivot QS</strong></td><td><code>O(n log n)</code></td><td><code>O(n log n)</code></td><td><code>O(n²)</code></td><td><code>O(log n)</code></td><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ════════════════════ FOOTER ════════════════════ -->
+<footer>
+  <p>Data Structures &amp; Algorithms — Sorting Algorithms Lab</p>
+  <p style="margin-top:.3rem">Created by <strong>Khaled Sokkar</strong> · Teaching Assistant &amp; Offensive Security Engineer</p>
+</footer>
+
+<!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+// ──────────────────────────────────────────────
+// Copy button
+// ──────────────────────────────────────────────
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrapper').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+
+// ──────────────────────────────────────────────
+// Sticky nav active state
+// ──────────────────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-bar a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+  navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current));
+});
+
+// ══════════════════════════════════════════════
+//  STEP-BY-STEP TRACE SYSTEM
+// ══════════════════════════════════════════════
+
+const traceState = {};
+const TRACE_SIZE = 8;
+
+function traceSmallArray(size) {
+  const a = [];
+  for (let i = 0; i < size; i++) a.push(Math.floor(Math.random() * 90) + 10);
+  return a;
+}
+
+// ── Build trace steps for each algorithm ──
+
+function buildSelectionTrace(arr) {
+  const a = [...arr], n = a.length, steps = [];
+  // Initial state
+  steps.push({ arr: [...a], cells: a.map(() => 'default'), label: 'Initial', desc: 'Unsorted array' });
+
+  for (let i = 0; i < n - 1; i++) {
+    let minIdx = i;
+    // Show scanning start
+    const scanCells = a.map((_, idx) => idx < i ? 'sorted' : 'default');
+    scanCells[i] = 'active';
+    steps.push({ arr: [...a], cells: [...scanCells], label: `Pass ${i + 1}`, desc: `Find min in [${i}..${n - 1}], assume min = arr[${i}] = ${a[i]}` });
+
+    for (let j = i + 1; j < n; j++) {
+      const c = a.map((_, idx) => idx < i ? 'sorted' : 'default');
+      c[minIdx] = 'active';
+      c[j] = 'comparing';
+      const isNew = a[j] < a[minIdx];
+      steps.push({ arr: [...a], cells: c, label: `Pass ${i + 1}`, desc: `Compare arr[${j}]=${a[j]} ${isNew ? '<' : '>='} arr[${minIdx}]=${a[minIdx]}${isNew ? ' → new min!' : ''}` });
+      if (isNew) minIdx = j;
+    }
+
+    if (minIdx !== i) {
+      // Show the swap
+      const swCells = a.map((_, idx) => idx < i ? 'sorted' : 'default');
+      swCells[i] = 'swap'; swCells[minIdx] = 'swap';
+      steps.push({ arr: [...a], cells: swCells, label: `Swap`, desc: `Swap arr[${i}]=${a[i]} ↔ arr[${minIdx}]=${a[minIdx]}` });
+      [a[i], a[minIdx]] = [a[minIdx], a[i]];
+      const afterCells = a.map((_, idx) => idx <= i ? 'sorted' : 'default');
+      steps.push({ arr: [...a], cells: afterCells, label: `Result`, desc: `Position ${i} now has ${a[i]}` });
+    } else {
+      const afterCells = a.map((_, idx) => idx <= i ? 'sorted' : 'default');
+      steps.push({ arr: [...a], cells: afterCells, label: `No swap`, desc: `arr[${i}]=${a[i]} is already the minimum` });
+    }
+  }
+  steps.push({ arr: [...a], cells: a.map(() => 'sorted'), label: 'Done', desc: 'Array is fully sorted!' });
+  return steps;
+}
+
+function buildInsertionTrace(arr) {
+  const a = [...arr], n = a.length, steps = [];
+  steps.push({ arr: [...a], cells: a.map((_, i) => i === 0 ? 'sorted' : 'default'), label: 'Initial', desc: 'First element is trivially sorted' });
+
+  for (let i = 1; i < n; i++) {
+    const key = a[i];
+    const c1 = a.map((_, idx) => idx < i ? 'sorted' : 'default');
+    c1[i] = 'key';
+    steps.push({ arr: [...a], cells: c1, label: `Pass ${i}`, desc: `Pick key = ${key} at index ${i}` });
+
+    let j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      // Show comparison
+      const cc = a.map((_, idx) => idx < i && idx !== j ? 'sorted' : 'default');
+      cc[j] = 'comparing'; cc[i] = 'key';
+      steps.push({ arr: [...a], cells: cc, label: `Compare`, desc: `arr[${j}]=${a[j]} > ${key} → shift right` });
+
+      a[j + 1] = a[j];
+      const sc = a.map((_, idx) => idx < i ? 'sorted' : 'default');
+      sc[j + 1] = 'active'; sc[j] = 'key';
+      steps.push({ arr: [...a], cells: sc, label: `Shift`, desc: `Shifted ${a[j + 1]} from [${j}] to [${j + 1}]` });
+      j--;
+    }
+
+    a[j + 1] = key;
+    const ic = a.map((_, idx) => idx <= i ? 'sorted' : 'default');
+    ic[j + 1] = 'swap';
+    steps.push({ arr: [...a], cells: ic, label: `Insert`, desc: `Insert key ${key} at index ${j + 1}` });
+  }
+  steps.push({ arr: [...a], cells: a.map(() => 'sorted'), label: 'Done', desc: 'Array is fully sorted!' });
+  return steps;
+}
+
+function buildMergeTrace(arr) {
+  const a = [...arr], steps = [];
+  steps.push({ arr: [...a], cells: a.map(() => 'default'), label: 'Initial', desc: 'Unsorted array' });
+  mergeSortTrace(a, 0, a.length - 1, steps, 0);
+  steps.push({ arr: [...a], cells: a.map(() => 'sorted'), label: 'Done', desc: 'Array is fully sorted!' });
+  return steps;
+}
+
+function mergeSortTrace(a, l, r, steps, depth) {
+  if (l >= r) return;
+  const m = l + Math.floor((r - l) / 2);
+  // Show divide
+  const dc = a.map((_, i) => 'default');
+  for (let i = l; i <= m; i++) dc[i] = 'pivot';
+  for (let i = m + 1; i <= r; i++) dc[i] = 'comparing';
+  steps.push({ arr: [...a], cells: dc, label: `Divide`, desc: `Split [${l}..${r}] → left [${l}..${m}], right [${m + 1}..${r}]` });
+
+  mergeSortTrace(a, l, m, steps, depth + 1);
+  mergeSortTrace(a, m + 1, r, steps, depth + 1);
+
+  // Merge
+  const L = a.slice(l, m + 1), R = a.slice(m + 1, r + 1);
+  let i = 0, j = 0, k = l;
+
+  const mc = a.map((_, idx) => 'default');
+  for (let x = l; x <= r; x++) mc[x] = 'comparing';
+  steps.push({ arr: [...a], cells: mc, label: `Merge`, desc: `Merging [${l}..${m}] and [${m + 1}..${r}]: L=[${L}] R=[${R}]` });
+
+  while (i < L.length && j < R.length) {
+    if (L[i] <= R[j]) { a[k] = L[i]; i++; } else { a[k] = R[j]; j++; }
+    const pc = a.map((_, idx) => 'default');
+    for (let x = l; x <= k; x++) pc[x] = 'merged';
+    for (let x = k + 1; x <= r; x++) pc[x] = 'comparing';
+    steps.push({ arr: [...a], cells: pc, label: `Place`, desc: `Place ${a[k]} at index ${k}` });
+    k++;
+  }
+  while (i < L.length) {
+    a[k] = L[i]; i++;
+    const pc = a.map((_, idx) => 'default');
+    for (let x = l; x <= k; x++) pc[x] = 'merged';
+    steps.push({ arr: [...a], cells: pc, label: `Place`, desc: `Place remaining ${a[k]} at index ${k}` });
+    k++;
+  }
+  while (j < R.length) {
+    a[k] = R[j]; j++;
+    const pc = a.map((_, idx) => 'default');
+    for (let x = l; x <= k; x++) pc[x] = 'merged';
+    steps.push({ arr: [...a], cells: pc, label: `Place`, desc: `Place remaining ${a[k]} at index ${k}` });
+    k++;
+  }
+}
+
+function buildHeapTrace(arr) {
+  const a = [...arr], n = a.length, steps = [];
+  steps.push({ arr: [...a], cells: a.map(() => 'default'), label: 'Initial', desc: 'Unsorted array' });
+
+  // Build heap phase
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    heapifyTrace(a, n, i, steps, 'Build');
+  }
+  steps.push({ arr: [...a], cells: a.map(() => 'active'), label: 'Heap Built', desc: `Max-heap: root = ${a[0]} (maximum)` });
+
+  // Extract phase
+  const sorted = new Set();
+  for (let i = n - 1; i > 0; i--) {
+    const c1 = a.map((_, idx) => sorted.has(idx) ? 'sorted' : 'default');
+    c1[0] = 'swap'; c1[i] = 'swap';
+    steps.push({ arr: [...a], cells: c1, label: `Extract`, desc: `Swap root ${a[0]} ↔ arr[${i}]=${a[i]}` });
+
+    [a[0], a[i]] = [a[i], a[0]];
+    sorted.add(i);
+
+    const c2 = a.map((_, idx) => sorted.has(idx) ? 'sorted' : 'default');
+    c2[0] = 'active';
+    steps.push({ arr: [...a], cells: c2, label: `Heapify`, desc: `${a[i]} placed. Heapify heap [0..${i - 1}]` });
+
+    heapifyTrace(a, i, 0, steps, 'Fix', sorted);
+  }
+  sorted.add(0);
+  steps.push({ arr: [...a], cells: a.map(() => 'sorted'), label: 'Done', desc: 'Array is fully sorted!' });
+  return steps;
+}
+
+function heapifyTrace(a, n, i, steps, phase, sorted) {
+  let largest = i, left = 2 * i + 1, right = 2 * i + 2;
+
+  // Show comparison
+  const cc = a.map((_, idx) => (sorted && sorted.has(idx)) ? 'sorted' : 'default');
+  cc[i] = 'comparing';
+  if (left < n) cc[left] = 'comparing';
+  if (right < n) cc[right] = 'comparing';
+
+  if (left < n && a[left] > a[largest]) largest = left;
+  if (right < n && a[right] > a[largest]) largest = right;
+
+  if (largest !== i) {
+    steps.push({ arr: [...a], cells: cc, label: phase, desc: `Compare node ${i}(${a[i]}) with children → ${a[largest]} at [${largest}] is larger` });
+
+    const sc = a.map((_, idx) => (sorted && sorted.has(idx)) ? 'sorted' : 'default');
+    sc[i] = 'swap'; sc[largest] = 'swap';
+    steps.push({ arr: [...a], cells: sc, label: phase, desc: `Swap arr[${i}]=${a[i]} ↔ arr[${largest}]=${a[largest]}` });
+
+    [a[i], a[largest]] = [a[largest], a[i]];
+
+    const ac = a.map((_, idx) => (sorted && sorted.has(idx)) ? 'sorted' : 'default');
+    ac[largest] = 'active';
+    steps.push({ arr: [...a], cells: ac, label: phase, desc: `Swapped. Continue heapifying at index ${largest}` });
+
+    heapifyTrace(a, n, largest, steps, phase, sorted);
+  }
+}
+
+// ── Trace Rendering ──
+
+function renderTraceRow(step, isActive) {
+  const row = document.createElement('div');
+  row.className = 'trace-row' + (isActive ? ' active-row' : '') + (step.label === 'Done' && isActive ? ' done-row' : '');
+
+  const label = document.createElement('div');
+  label.className = 'trace-label';
+  label.textContent = step.label;
+  row.appendChild(label);
+
+  const cellsDiv = document.createElement('div');
+  cellsDiv.className = 'trace-cells';
+  step.arr.forEach((val, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'trace-cell cell-' + (step.cells[i] || 'default');
+    cell.textContent = val;
+    cellsDiv.appendChild(cell);
+  });
+  row.appendChild(cellsDiv);
+
+  const desc = document.createElement('div');
+  desc.className = 'trace-desc';
+  desc.textContent = step.desc;
+  row.appendChild(desc);
+
+  return row;
+}
+
+function renderTrace(name) {
+  const st = traceState[name];
+  const container = document.getElementById('trace-' + name);
+  container.innerHTML = '';
+
+  // Show a window of steps around current index for context
+  const windowSize = 12;
+  const start = Math.max(0, st.idx - windowSize + 1);
+  const end = Math.min(st.steps.length, st.idx + 1);
+
+  if (start > 0) {
+    const ellipsis = document.createElement('div');
+    ellipsis.style.cssText = 'text-align:center;color:var(--text-dim);font-size:.75rem;padding:.3rem;';
+    ellipsis.textContent = `... ${start} earlier step${start > 1 ? 's' : ''} ...`;
+    container.appendChild(ellipsis);
+  }
+
+  for (let i = start; i < end; i++) {
+    container.appendChild(renderTraceRow(st.steps[i], i === st.idx));
+  }
+
+  // Auto-scroll the active row into view
+  const activeRow = container.querySelector('.active-row');
+  if (activeRow) activeRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+  document.getElementById('trace-info-' + name).innerHTML =
+    `Step <strong>${st.idx + 1}</strong> / ${st.steps.length} — ${st.steps[st.idx].desc}`;
+}
+
+function initTrace(name) {
+  const generators = { selection: buildSelectionTrace, insertion: buildInsertionTrace, merge: buildMergeTrace, heap: buildHeapTrace };
+  if (!traceState[name]) {
+    const arr = traceSmallArray(TRACE_SIZE);
+    traceState[name] = { original: arr, steps: generators[name](arr), idx: 0, playing: false, timer: null };
+  }
+  renderTrace(name);
+}
+
+function traceStepForward(name) {
+  const st = traceState[name];
+  if (st.playing) { clearInterval(st.timer); st.playing = false; }
+  if (st.idx < st.steps.length - 1) { st.idx++; renderTrace(name); }
+}
+
+function traceStepBack(name) {
+  const st = traceState[name];
+  if (st.playing) { clearInterval(st.timer); st.playing = false; }
+  if (st.idx > 0) { st.idx--; renderTrace(name); }
+}
+
+function traceGetDelay(name) {
+  const slider = document.getElementById('trace-speed-' + name);
+  const speed = slider ? parseInt(slider.value) : 4;
+  return Math.max(100, 1200 - speed * 110);
+}
+
+function tracePlay(name) {
+  const st = traceState[name];
+  if (st.playing) { clearInterval(st.timer); st.playing = false; return; }
+  if (st.idx >= st.steps.length - 1) { st.idx = 0; }
+  st.playing = true;
+  function tick() {
+    if (st.idx >= st.steps.length - 1) { st.playing = false; return; }
+    st.idx++;
+    renderTrace(name);
+    st.timer = setTimeout(tick, traceGetDelay(name));
+  }
+  tick();
+}
+
+function traceReset(name) {
+  const st = traceState[name];
+  if (st.timer) clearInterval(st.timer);
+  st.playing = false;
+  st.idx = 0;
+  renderTrace(name);
+}
+
+function traceNewArray(name) {
+  const generators = { selection: buildSelectionTrace, insertion: buildInsertionTrace, merge: buildMergeTrace, heap: buildHeapTrace };
+  const st = traceState[name];
+  if (st.timer) clearInterval(st.timer);
+  st.playing = false;
+  const arr = traceSmallArray(TRACE_SIZE);
+  st.original = arr;
+  st.steps = generators[name](arr);
+  st.idx = 0;
+  renderTrace(name);
+}
+
+// ══════════════════════════════════════════════
+//  BAR CHART PLAYGROUND (existing)
+// ══════════════════════════════════════════════
+
+const vizState = {};
+
+function initViz(name) {
+  if (!vizState[name]) {
+    vizState[name] = { original: generateArray(20), arr: [], steps: [], stepIdx: 0, running: false, timer: null };
+    vizState[name].arr = [...vizState[name].original];
+  }
+  renderBars(name);
+}
+
+function generateArray(size) {
+  const arr = [];
+  for (let i = 0; i < size; i++) arr.push(Math.floor(Math.random() * 90) + 10);
+  return arr;
+}
+
+function renderBars(name, highlights) {
+  highlights = highlights || {};
+  const canvas = document.getElementById('canvas-' + name);
+  const arr = vizState[name].arr;
+  const max = Math.max(...arr);
+  canvas.innerHTML = '';
+  arr.forEach((val, i) => {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = (val / max) * 180 + 'px';
+    if (highlights.sorted && highlights.sorted.has(i)) bar.classList.add('sorted');
+    else if (highlights.active && highlights.active.has(i)) bar.classList.add('active');
+    else if (highlights.compare && highlights.compare.has(i)) bar.classList.add('compare');
+    else if (highlights.pivot && highlights.pivot.has(i)) bar.classList.add('pivot');
+    const valEl = document.createElement('span');
+    valEl.className = 'bar-val';
+    valEl.textContent = val;
+    bar.appendChild(valEl);
+    canvas.appendChild(bar);
+  });
+}
+
+function setStatus(name, msg) { document.getElementById('status-' + name).innerHTML = msg; }
+
+function getDelay(name) {
+  const slider = document.getElementById('speed-' + name);
+  return Math.max(30, 600 - (slider ? parseInt(slider.value) : 5) * 55);
+}
+
+// ── Generate bar-chart steps ──
+
+function generateSelectionSteps(arr) {
+  const a = [...arr], n = a.length, steps = [];
+  for (let i = 0; i < n - 1; i++) {
+    let minIdx = i;
+    for (let j = i + 1; j < n; j++) {
+      steps.push({ arr: [...a], compare: new Set([minIdx, j]), sorted: mkSet(i), msg: `Comparing arr[${j}]=${a[j]} with min arr[${minIdx}]=${a[minIdx]}` });
+      if (a[j] < a[minIdx]) minIdx = j;
+    }
+    if (minIdx !== i) {
+      [a[i], a[minIdx]] = [a[minIdx], a[i]];
+      steps.push({ arr: [...a], active: new Set([i, minIdx]), sorted: mkSet(i), msg: `Swapped arr[${i}] and arr[${minIdx}]` });
+    }
+    steps.push({ arr: [...a], sorted: mkSet(i + 1), msg: `Position ${i} is sorted` });
+  }
+  steps.push({ arr: [...a], sorted: new Set(a.map((_, i) => i)), msg: 'Fully sorted!' });
+  return steps;
+  function mkSet(n) { const s = new Set(); for (let x = 0; x < n; x++) s.add(x); return s; }
+}
+
+function generateInsertionSteps(arr) {
+  const a = [...arr], n = a.length, steps = [];
+  for (let i = 1; i < n; i++) {
+    const key = a[i];
+    steps.push({ arr: [...a], active: new Set([i]), sorted: mkSet(i), msg: `Pick key = ${key} at index ${i}` });
+    let j = i - 1;
+    while (j >= 0 && a[j] > key) {
+      steps.push({ arr: [...a], compare: new Set([j, j + 1]), sorted: mkSet(i), msg: `arr[${j}]=${a[j]} > ${key}, shift right` });
+      a[j + 1] = a[j]; j--;
+      steps.push({ arr: [...a], active: new Set([j + 1]), sorted: mkSet(i), msg: `Shifted` });
+    }
+    a[j + 1] = key;
+    steps.push({ arr: [...a], active: new Set([j + 1]), sorted: mkSet(i + 1), msg: `Inserted ${key} at index ${j + 1}` });
+  }
+  steps.push({ arr: [...a], sorted: new Set(a.map((_, i) => i)), msg: 'Fully sorted!' });
+  return steps;
+  function mkSet(n) { const s = new Set(); for (let x = 0; x < n; x++) s.add(x); return s; }
+}
+
+function generateMergeSteps(arr) {
+  const a = [...arr], steps = [];
+  mSortRec(a, 0, a.length - 1, steps);
+  steps.push({ arr: [...a], sorted: new Set(a.map((_, i) => i)), msg: 'Fully sorted!' });
+  return steps;
+}
+function mSortRec(a, l, r, steps) {
+  if (l >= r) return;
+  const m = l + Math.floor((r - l) / 2);
+  steps.push({ arr: [...a], active: new Set(rng(l, r)), msg: `Divide [${l}..${r}] at mid=${m}` });
+  mSortRec(a, l, m, steps);
+  mSortRec(a, m + 1, r, steps);
+  const L = a.slice(l, m + 1), R = a.slice(m + 1, r + 1);
+  let i = 0, j = 0, k = l;
+  steps.push({ arr: [...a], compare: new Set(rng(l, r)), msg: `Merging [${l}..${m}] and [${m + 1}..${r}]` });
+  while (i < L.length && j < R.length) {
+    if (L[i] <= R[j]) { a[k] = L[i]; i++; } else { a[k] = R[j]; j++; }
+    steps.push({ arr: [...a], active: new Set([k]), msg: `Placed ${a[k]} at index ${k}` }); k++;
+  }
+  while (i < L.length) { a[k] = L[i]; steps.push({ arr: [...a], active: new Set([k]), msg: `Placed ${a[k]} at index ${k}` }); i++; k++; }
+  while (j < R.length) { a[k] = R[j]; steps.push({ arr: [...a], active: new Set([k]), msg: `Placed ${a[k]} at index ${k}` }); j++; k++; }
+}
+
+function generateHeapSteps(arr) {
+  const a = [...arr], n = a.length, steps = [];
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) hfySteps(a, n, i, steps, 'Building heap');
+  steps.push({ arr: [...a], active: new Set([0]), msg: 'Max-heap built.' });
+  for (let i = n - 1; i > 0; i--) {
+    steps.push({ arr: [...a], compare: new Set([0, i]), sorted: mkSorted(i + 1, n), msg: `Swap root ${a[0]} ↔ arr[${i}]=${a[i]}` });
+    [a[0], a[i]] = [a[i], a[0]];
+    steps.push({ arr: [...a], active: new Set([0, i]), sorted: mkSorted(i, n), msg: `Heapify [0..${i - 1}]` });
+    hfySteps(a, i, 0, steps, 'Heapifying');
+  }
+  steps.push({ arr: [...a], sorted: new Set(a.map((_, i) => i)), msg: 'Fully sorted!' });
+  return steps;
+  function mkSorted(f, t) { const s = new Set(); for (let x = f; x < t; x++) s.add(x); return s; }
+}
+function hfySteps(a, n, i, steps, phase) {
+  let largest = i, left = 2 * i + 1, right = 2 * i + 2;
+  if (left < n && a[left] > a[largest]) largest = left;
+  if (right < n && a[right] > a[largest]) largest = right;
+  if (largest !== i) {
+    steps.push({ arr: [...a], compare: new Set([i, largest]), msg: `${phase}: swap arr[${i}]=${a[i]} ↔ arr[${largest}]=${a[largest]}` });
+    [a[i], a[largest]] = [a[largest], a[i]];
+    steps.push({ arr: [...a], active: new Set([i, largest]), msg: `${phase}: swapped, heapify at ${largest}` });
+    hfySteps(a, n, largest, steps, phase);
+  }
+}
+
+function rng(a, b) { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; }
+
+// ── Bar chart controls ──
+
+function resetViz(name) {
+  const st = vizState[name];
+  if (st.timer) clearTimeout(st.timer);
+  st.running = false; st.arr = [...st.original]; st.steps = []; st.stepIdx = 0;
+  renderBars(name);
+  setStatus(name, 'Press <strong>Start</strong> to begin or <strong>Step</strong> to advance one step at a time.');
+}
+
+function randomizeViz(name) {
+  const st = vizState[name];
+  if (st.timer) clearTimeout(st.timer);
+  st.running = false; st.original = generateArray(20); st.arr = [...st.original]; st.steps = []; st.stepIdx = 0;
+  renderBars(name);
+  setStatus(name, 'New random array. Press <strong>Start</strong> to sort.');
+}
+
+function ensureSteps(name) {
+  const st = vizState[name];
+  if (st.steps.length === 0) {
+    const gens = { selection: generateSelectionSteps, insertion: generateInsertionSteps, merge: generateMergeSteps, heap: generateHeapSteps };
+    st.arr = [...st.original];
+    st.steps = gens[name](st.original);
+    st.stepIdx = 0;
+  }
+}
+
+function applyStep(name) {
+  const st = vizState[name];
+  if (st.stepIdx >= st.steps.length) { if (st.timer) clearTimeout(st.timer); st.running = false; return false; }
+  const step = st.steps[st.stepIdx];
+  st.arr = [...step.arr];
+  renderBars(name, { active: step.active, compare: step.compare, sorted: step.sorted, pivot: step.pivot });
+  setStatus(name, `Step ${st.stepIdx + 1}/${st.steps.length} — ${step.msg}`);
+  st.stepIdx++;
+  return true;
+}
+
+function stepViz(name) {
+  const st = vizState[name];
+  if (st.running) { clearTimeout(st.timer); st.running = false; }
+  ensureSteps(name);
+  applyStep(name);
+}
+
+function startViz(name) {
+  const st = vizState[name];
+  if (st.running) { clearTimeout(st.timer); st.running = false; return; }
+  ensureSteps(name);
+  if (st.stepIdx >= st.steps.length) { st.arr = [...st.original]; st.steps = []; ensureSteps(name); }
+  st.running = true;
+  (function tick() {
+    if (!applyStep(name)) { st.running = false; return; }
+    st.timer = setTimeout(tick, getDelay(name));
+  })();
+}
+
+// ── Init on load ──
+document.addEventListener('DOMContentLoaded', () => {
+  ['selection', 'insertion', 'merge', 'heap'].forEach(name => {
+    initViz(name);
+    initTrace(name);
+  });
+});
+</script>
+</body>
+</html>
